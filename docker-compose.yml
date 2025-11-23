@@ -1,0 +1,37 @@
+version: '3.8'
+
+services:
+  backend:
+    build: ./backend
+    container_name: ranzige-fuss-backend
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=production
+      - PORT=3001
+      - JWT_SECRET=${JWT_SECRET:-ranzige-fuss-super-secret-key-change-in-production}
+      - DB_PATH=/app/data/database.sqlite
+      - UPLOADS_DIR=/app/uploads
+    volumes:
+      - backend-data:/app/data
+      - uploads:/app/uploads
+    networks:
+      - ranzige-network
+
+  frontend:
+    build: ./frontend
+    container_name: ranzige-fuss-frontend
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    networks:
+      - ranzige-network
+
+volumes:
+  backend-data:
+  uploads:
+
+networks:
+  ranzige-network:
+    driver: bridge
